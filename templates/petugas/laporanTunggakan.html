@@ -1,0 +1,102 @@
+{% extends 'petugas/dashboard.html' %}
+{% block title %} Laporan Transaksi {% endblock %}
+{% block content %}
+
+<div class="container my-4">
+
+    <div class="card border-0 shadow-sm my-4">
+        <div class="d-flex justify-content-between border-bottom">
+
+            <p class="fw-bold mx-3 my-4"><i class="bi bi-table"></i> Data Laporan</p>
+
+
+            <div class="m-4">
+                <form action="/petugas/laporanTunggakan/print" method="post" target="_blank">
+                    <input type="hidden" name="status" value="{{ status }}">
+                    <input type="hidden" name="tanggal_mulai" value="{{ tanggal_mulai }}">
+                    <input type="hidden" name="tanggal_selesai" value="{{ tanggal_selesai }}">
+                    <input class="btn btn-sm btn-primary rounded-1" type="submit" value="Cetak Data">
+                </form>
+            </div>
+        </div>
+
+        <div class="container d-flex m-2">
+            <p class="col-1 mx-1">Filter</p>
+            <p class="col-1 text-center">:</p>
+            <div class="mx-1">
+                <form action="/petugas/laporanTunggakan" method="get">
+                    <select class="form-select" name="status" onchange="this.form.submit()">
+                        {% for option in status_option %}
+                        <option {% if option==status %}selected{% endif %} value="{{option}}">{{option}}</option>
+                        {% endfor %}
+                    </select>
+                </form>
+            </div>
+        </div>
+
+        <div class="container d-flex m-2">
+            <p class="col-1 mx-1">Tanggal</p>
+            <p class="col-1 text-center">:</p>
+            <div class="mx-1">
+                <form class="d-flex" method="post">
+                    <input class="form-control" type="date" name="tanggal_mulai" required>
+                    <p class="m-2">s/d</p>
+                    <input class="form-control" type="date" name="tanggal_selesai" required>
+                    <input class="btn btn-success rounded-1 mx-2" type="submit" value="Submit">
+                </form>
+            </div>
+        </div>
+
+
+        <div class="container my-4">
+            <table class="table table-hover table-striped">
+                <tr>
+                    <th class="text-center text-secondary fst-italic py-3">#</th>
+                    <th class="text-center text-secondary py-3">Nama Siswa</th>
+                    <th class="text-center text-secondary py-3">Tagihan</th>
+                    <th class="text-center text-secondary py-3">Jumlah</th>
+                    <th class="text-center text-secondary py-3">Tanggal</th>
+                    <th class="text-center text-secondary py-3">Status</th>
+                </tr>
+                {% for i in data %}
+                <tr>
+                    <td class="text-center pt-3">{{ ((page - 1) * per_page ) + loop.index }}</td>
+                    <td class="text-center pt-3">{{ i.nama_lengkap }}</td>
+                    <td class="text-center pt-3">{{ i.nama_tagihan }}</td>
+                    <td class="text-center pt-3">Rp {{ i.jumlahs }}</td>
+                    <td class="text-center pt-3">{{ i.tanggal }}</td>
+                    <td class="text-center {% if i.status == 'Lunas' %}text-success
+                {% elif i.status == 'Proses' %}text-primary
+                {% else %}text-danger
+                {% endif %} pt-3">{{ i.status }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+            <div class="d-flex justify-content-end">
+                <p class="mx-1">Total : </p>
+                <p class="mx-4">Rp {{ total_jumlah }}</p>
+            </div>
+            <nav class="d-flex justify-content-between mx-3 my-2">
+                <p>Page {{ page }} of {{ total_page }}</p>
+                <ul class="pagination">
+                    {% if page > 1 %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page - 1 }}">Prev</a>
+                    </li>
+                    {% endif %}
+
+                    <li class="page-item active">
+                        <a class="page-link" href="?page={{ page }}">{{ page}}</a>
+                    </li>
+
+                    {% if page < total_page %} <li class="page-item">
+                        <a class="page-link" href="?page={{ page + 1 }}">Next</a>
+                        </li>
+                        {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

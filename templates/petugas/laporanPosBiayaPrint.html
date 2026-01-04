@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <title>Document</title>
+</head>
+
+<body>
+    <div class="card my-4">
+        <img class="w-100 h-100 my-2" src="{{ url_for('static', filename='images/upload/' ~ kop.gambar) }}"
+            alt="KopSurat.png">
+
+        <div class="mx-3">
+            <table class="table table-striped">
+                <tr>
+                    <th class="text-center text-secondary fst-italic py-3">#</th>
+                    <th class="text-center text-secondary py-3">Nama Siswa</th>
+                    <th class="text-center text-secondary py-3">Tagihan</th>
+                    <th class="text-center text-secondary py-3">Jumlah</th>
+                    <th class="text-center text-secondary py-3">Tanggal</th>
+                    <th class="text-center text-secondary py-3">Status</th>
+                </tr>
+                {% for i in data %}
+                <tr>
+                    <td class="text-center pt-3">{{ loop.index }}</td>
+                    <td class="text-center pt-3">{{ i.nama_lengkap }}</td>
+                    <td class="text-center pt-3">{{ i.nama_tagihan }}</td>
+                    <td class="text-center text-danger pt-3">Rp {{ i.jumlahs }}</td>
+                    <td class="text-center pt-3">{{ i.tanggal }}</td>
+                    <td class="text-center {% if i.status == 'Lunas' %}text-success
+                {% elif i.status == 'Proses' %}text-primary
+                {% else %}text-danger
+                {% endif %} pt-3">{{ i.status }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+            <div class="d-flex justify-content-end">
+                <p class="mx-1">Total : </p>
+                <p class="mx-4">Rp {{ total_jumlah }}</p>
+            </div>
+        </div>
+
+        <script>
+            window.print()
+            setTimeout(function () {
+                window.close()
+            }, 1000)
+        </script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+            crossorigin="anonymous"></script>
+</body>
+
+</html>

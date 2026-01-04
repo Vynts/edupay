@@ -1,0 +1,68 @@
+{% extends 'petugas/dashboard.html'%}
+{% block title %} Siswa {% endblock %}
+
+{% block content %}
+
+<div class="container my-4">
+
+    <div class="card shadow-sm border-0 my-4">
+
+        <div class="d-flex justify-content-between border-bottom">
+            <p class="fw-bold mx-3 my-4"><i class="bi bi-table"></i> Data Siswa</p>
+        </div>
+
+        <div class="container">
+            <div class="my-4 col-4">
+                <form class="d-flex" action="/petugas/siswa" method="get">
+                    <input class="form-control rounded-5" type="search" name="search" placeholder="Cari data siswa..">
+                    <input class="btn btn-success rounded-1 mx-1" type="submit" value="Search">
+                </form>
+            </div>
+
+            <table class="table table-hover table-striped my-3">
+                <tr>
+                    <th class="text-center text-secondary fst-italic py-3">#</th>
+                    <th class="text-center text-secondary py-3">Nama Siswa</th>
+                    <th class="text-center text-secondary py-3">NISN</th>
+                    <th class="text-center text-secondary py-3">Kelas</th>
+                    <th class="text-center text-secondary py-3">Jurusan</th>
+                    <th class="text-center text-secondary py-3">Aksi</th>
+                </tr>
+                {% for i in data %}
+                <tr>
+                    <td class="text-center pt-3">{{ (( page - 1) * per_page ) + loop.index }}</td>
+                    <td class="text-center pt-3">{{ i.nama_lengkap }}</td>
+                    <td class="text-center pt-3">{{ i.nisn }}</td>
+                    <td class="text-center pt-3">{{ i.nama_kelas }}</td>
+                    <td class="text-center pt-3">{{ i.nama_jurusan }}</td>
+                    <td class="text-center">
+                        <a class="btn btn-primary rounded-1" href="/petugas/siswa/tagihan?id={{ i.id_siswa }}">Lihat</a>
+                        <a class="btn btn-success rounded-1" href="/petugas/siswa/pembayaran?id={{ i.id_siswa }}">Bayar</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+            <nav class="d-flex justify-content-between mx-3">
+                <p>Page {{ page }} of {{ total_page }}</p>
+                <ul class="pagination">
+                    {% if page > 1 %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page - 1 }}">Prev</a>
+                    </li>
+                    {% endif %}
+
+                    <li class="page-item active">
+                        <a class="page-link" href="?page={{ page }}">{{ page}}</a>
+                    </li>
+
+                    {% if page < total_page %} <li class="page-item">
+                        <a class="page-link" href="?page={{ page + 1 }}">Next</a>
+                        </li>
+                        {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,151 @@
+{% extends 'petugas/dashboard.html'%}
+{% block title %} Komponen {% endblock %}
+
+{% block content %}
+
+<div class="container my-4">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <script>
+        Swal.fire({
+            toast: true,
+            icon: '{{ category }}',
+            title: '{{ message }}',
+            timer: 4000,
+            position: 'top-right',
+            timerProgressBar: true,
+            showConfirmButton: false
+        })
+    </script>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <div class="card shadow-sm border-0 my-4">
+        <div class="d-flex justify-content-between border-bottom">
+            <p class="fw-bold mx-3 my-4"><i class="bi bi-gear-fill"></i> Komponen Kop Surat</p>
+        </div>
+
+        <div class="container my-4">
+            <div class="my-2 mb-4">
+                <p class="fw-bold">Kop Surat Invoice</p>
+                <img class="w-100 h-100 card" src="{{ url_for('static', filename='images/upload/' ~ data.gambar) }}"
+                    alt="KopSurat.png">
+                <!-- Button trigger modal -->
+                <button type="button" class="btn btn-primary my-4" data-bs-toggle="modal" data-bs-target="#kopSurat">
+                    Edit
+                </button>
+
+                <!-- Modal -->
+                <div class="modal fade" id="kopSurat" tabindex="-1" aria-labelledby="kopSuratLabel" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h1 class="modal-title fs-5 fw-bold" id="kopSuratLabel">Edit Kop Surat</h1>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                    aria-label="Close"></button>
+                            </div>
+                            <form action="/petugas/komponen/edit/gambar" method="post" enctype="multipart/form-data">
+                                <div class="modal-body">
+                                    <input class="form-control" type="file" name="gambar" required>
+
+                                    <img class="card my-4 w-100"
+                                        src="{{ url_for('static', filename='images/upload/' ~ data.gambar) }}"
+                                        alt="KopSurat.png">
+
+                                </div>
+                                <div class="modal-footer">
+                                    <button  type="button" class="btn btn-secondary"
+                                        data-bs-dismiss="modal">Close</button>
+                                    <input onclick="konfirmasiSubmit(event)" class="btn btn-success" type="button" value="Save">
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <script>
+                function konfirmasiSubmit(event) {
+                    const form = event.currentTarget.closest('form');
+
+                    if (!form) {
+                        console.error("Formulir tidak ditemukan!");
+                        return;
+                    }
+
+                    if (!form.checkValidity()) {
+                        const tempSubmit = document.createElement('input');
+                        tempSubmit.type = 'submit';
+                        tempSubmit.hidden = true;
+                        form.appendChild(tempSubmit);
+                        tempSubmit.click();
+                        form.removeChild(tempSubmit);
+
+                        return;
+                    }
+
+                    Swal.fire({
+                        title: 'Konfirmasi Penyimpanan',
+                        text: "Apakah Anda yakin ingin menyimpan data ini?",
+                        icon: 'question',
+                        showCancelButton: true,
+                        confirmButtonColor: '#007bff',
+                        cancelButtonColor: '#6c757d',
+                        confirmButtonText: 'Ya, Simpan!',
+                        cancelButtonText: 'Batal'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            form.submit();
+                        }
+                    });
+                }
+            </script>
+
+            <div class="my-2 mb-4">
+                <p class="fw-bold">Tanda Tangan</p>
+                <img class="w-10 card" src="{{ url_for('static', filename='images/upload/' ~ data.tanda_tangan) }}"
+                    alt="KopSurat.png">
+                <!-- Button trigger modal -->
+                <button type="button" class="btn btn-primary my-4" data-bs-toggle="modal" data-bs-target="#kopModal">
+                    Edit
+                </button>
+
+                <!-- Modal -->
+                <div class="modal fade" id="kopModal" tabindex="-1" aria-labelledby="kopModalLabel" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h1 class="modal-title fs-5 fw-bold" id="kopModalLabel">Edit Tanda Tangan</h1>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                    aria-label="Close"></button>
+                            </div>
+                            <form action="/petugas/komponen/edit/tandatangan" method="post"
+                                enctype="multipart/form-data">
+                                <div class="modal-body">
+
+                                    <input class="form-control" type="file" name="tanda_tangan" required>
+
+
+                                    <img style="width: 150px;" class="card my-4"
+                                        src="{{ url_for('static', filename='images/upload/' ~ data.tanda_tangan) }}"
+                                        alt="KopSurat.png">
+
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary"
+                                        data-bs-dismiss="modal">Close</button>
+                                    <input onclick="konfirmasiSubmit(event)" class="btn btn-success" type="button" value="Save">
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}

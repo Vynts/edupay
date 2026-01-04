@@ -1,0 +1,284 @@
+{% extends 'admin/dashboard.html' %}
+{% block title %} Siswa {% endblock %}
+{% block content %}
+
+<style>
+    .modal-header,
+    .modal-footer {
+        border: none;
+    }
+</style>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+{% for category, message in messages %}
+<script>
+    Swal.fire({
+        toast: true,
+        icon: '{{ category }}',
+        title: '{{ message }}',
+        timer: 4000,
+        position: 'top-right',
+        timerProgressBar: true,
+        showConfirmButton: false
+    })
+</script>
+{% endfor %}
+{% endif %}
+{% endwith %}
+
+<div class="container my-4">
+
+
+    <div class="card border-0 shadow-sm my-4">
+        <div class="d-flex justify-content-between border-bottom">
+            <p class="fw-bold mx-3 my-4"><i class="bi bi-table"></i> Data Kelas</p>
+        </div>
+
+        <div class="container">
+            <div class="d-flex justify-content-between mb-3 my-4">
+                <button type="button" class="btn btn-primary rounded-1" data-bs-toggle="modal"
+                    data-bs-target="#tambahPetugas">Tambah
+                    Data</button>
+
+                <div class="modal fade" id="tambahPetugas" tabindex="-1" aria-labelledby="tambahPetugasLabel"
+                    aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h4 class="modal-title" id="tambahPetugasLabel">Tambah Kelas</h4>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                    aria-label="Close"></button>
+                            </div>
+                            <form action="kelas/tambah" method="post">
+                                <div class="modal-body text-start">
+
+                                    <div class="row my-3">
+                                        <label class="col-md-4 col-form-label">Nama Kelas</label>
+                                        <div class="col-md-8">
+                                            <input name="kelas" class="form-control" type="text"
+                                                placeholder="Masukan Nama Kelas" required>
+                                        </div>
+                                    </div>
+
+                                    <div class="row my-3">
+                                        <label class="col-md-4 col-form-label">Jurusan</label>
+                                        <div class="col-md-8">
+                                            <select name="jurusan" class="form-select">
+                                                {% for i in jurusan %}
+                                                <option value="{{ i.id_jurusan }}">{{ i.nama_jurusan }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                </div>
+                                <div class="modal-footer">
+                                    <input onclick="konfirmasiSubmit(event)" class="btn btn-success" type="button"
+                                        value="Simpan">
+                                    <button class="btn btn-secondary" type="button"
+                                        data-bs-dismiss="modal">Close</button>
+                                </div>
+
+                                <script>
+                                    function konfirmasiSubmit(event) {
+                                        const form = event.currentTarget.closest('form');
+
+                                        if (!form) {
+                                            console.error("Formulir tidak ditemukan!");
+                                            return;
+                                        }
+
+                                        if (!form.checkValidity()) {
+                                            const tempSubmit = document.createElement('input');
+                                            tempSubmit.type = 'submit';
+                                            tempSubmit.hidden = true;
+                                            form.appendChild(tempSubmit);
+                                            tempSubmit.click();
+                                            form.removeChild(tempSubmit);
+
+                                            return;
+                                        }
+
+                                        Swal.fire({
+                                            title: 'Konfirmasi Penyimpanan',
+                                            text: "Apakah Anda yakin ingin menyimpan data ini?",
+                                            icon: 'question',
+                                            showCancelButton: true,
+                                            confirmButtonColor: '#007bff',
+                                            cancelButtonColor: '#6c757d',
+                                            confirmButtonText: 'Ya, Simpan!',
+                                            cancelButtonText: 'Batal'
+                                        }).then((result) => {
+                                            if (result.isConfirmed) {
+                                                form.submit();
+                                            }
+                                        });
+                                    }
+                                </script>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <form class="d-flex col-lg-4" method="get">
+                    <input class="form-control mx-1 rounded-5" type="search" name="search"
+                        placeholder="Cari data dengan nama kelas..">
+                    <input class="btn btn-primary rounded-1 mx-1" type="submit" value="Search">
+                </form>
+            </div>
+
+            <table class="table table-hover table-striped my-4">
+                <tr>
+                    <th class="text-center fst-italic" scope="col">#</th>
+                    <th class="text-center" scope="col">Nama Kelas</th>
+                    <th class="text-center">Jurusan</th>
+                    <th class="text-center" scope="col">Aksi</th>
+                </tr>
+                {% for i in data %}
+                <tr>
+                    <td class="text-center">{{ loop.index }}</td>
+                    <td class="text-center">{{ i.nama_kelas }}</td>
+                    <td class="text-center">{{ i.jurusan }}</td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-sm btn-primary rounded-1" data-bs-toggle="modal"
+                            data-bs-target="#editKelas{{ i.id_kelas }}">Edit</button>
+
+                        <div class="modal fade" id="editKelas{{ i.id_kelas }}" tabindex="-1"
+                            aria-labelledby="editKelasLabel" aria-hidden="true">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h4 class="modal-title" id="editKelasLabel">Edit Kelas</h4>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                            aria-label="Close"></button>
+                                    </div>
+                                    <form action="kelas/edit?id={{ i.id_kelas }}" method="post">
+                                        <div class="modal-body text-start">
+
+                                            <div class="row my-3">
+                                                <label class="col-md-4 col-form-label">Nama Kelas</label>
+                                                <div class="col-md-8">
+                                                    <input name="kelas" class="form-control" type="text"
+                                                        placeholder="Masukan Nama Kelas" value="{{ i.nama_kelas }}" required>
+                                                </div>
+                                            </div>
+
+                                            <div class="row my-3">
+                                                <label class="col-md-4 col-form-label">Jurusan</label>
+                                                <div class="col-md-8">
+                                                    <select name="jurusan" class="form-select">
+                                                        {% for i in jurusan %}
+                                                        <option {% if i.nama_jurusan == i.jurusan %} selected {% endif %} value="{{ i.id_jurusan }}">{{ i.nama_jurusan }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                        <div class="modal-footer">
+                                            <input onclick="konfirmasiSubmit(event)" class="btn btn-success"
+                                                type="button" value="Simpan">
+                                            <button class="btn btn-secondary" type="button"
+                                                data-bs-dismiss="modal">Close</button>
+                                        </div>
+
+                                        <script>
+                                            function konfirmasiSubmit(event) {
+                                                const form = event.currentTarget.closest('form');
+
+                                                if (!form) {
+                                                    console.error("Formulir tidak ditemukan!");
+                                                    return;
+                                                }
+
+                                                if (!form.checkValidity()) {
+                                                    const tempSubmit = document.createElement('input');
+                                                    tempSubmit.type = 'submit';
+                                                    tempSubmit.hidden = true;
+                                                    form.appendChild(tempSubmit);
+                                                    tempSubmit.click();
+                                                    form.removeChild(tempSubmit);
+
+                                                    return;
+                                                }
+
+                                                Swal.fire({
+                                                    title: 'Konfirmasi Penyimpanan',
+                                                    text: "Apakah Anda yakin ingin menyimpan data ini?",
+                                                    icon: 'question',
+                                                    showCancelButton: true,
+                                                    confirmButtonColor: '#007bff',
+                                                    cancelButtonColor: '#6c757d',
+                                                    confirmButtonText: 'Ya, Simpan!',
+                                                    cancelButtonText: 'Batal'
+                                                }).then((result) => {
+                                                    if (result.isConfirmed) {
+                                                        form.submit();
+                                                    }
+                                                });
+                                            }
+                                        </script>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <a type="button" class="btn btn-sm btn-danger" onclick="konfirmasiHapus(event)"
+                            href="kelas/hapus?id={{ i.id_kelas }}">Hapus</a>
+
+
+                        <script>
+                            function konfirmasiHapus(event) {
+                                event.preventDefault();
+
+                                const urlHapus = event.currentTarget.getAttribute('href');
+
+                                Swal.fire({
+                                    title: 'Apakah Anda Yakin?',
+                                    text: "Data ini akan dihapus permanen!",
+                                    icon: 'warning',
+                                    showCancelButton: true,
+                                    confirmButtonColor: '#d33',
+                                    cancelButtonColor: '#3085d6',
+                                    confirmButtonText: 'Ya, Hapus!',
+                                    cancelButtonText: 'Batal'
+                                }).then((result) => {
+                                    if (result.isConfirmed) {
+                                        window.location.href = urlHapus;
+                                    }
+                                });
+                            }
+                        </script>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="3" class="text-center py-3 text-secondary">Tidak ada data, periksa lagi</td>
+                </tr>
+                {% endfor %}
+            </table>
+            <nav class="d-flex justify-content-between mx-3">
+                <p>Page {{ page }} of {{ total_page }}</p>
+                <ul class="pagination">
+                    {% if page > 1 %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page - 1 }}">Prev</a>
+                    </li>
+                    {% endif %}
+
+                    <li class="page-item active">
+                        <a class="page-link" href="?page={{ page }}">{{ page}}</a>
+                    </li>
+
+                    {% if page < total_page %} <li class="page-item">
+                        <a class="page-link" href="?page={{ page + 1 }}">Next</a>
+                        </li>
+                        {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

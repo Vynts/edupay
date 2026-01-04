@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+  <title>{% block title %} Dashboard Admin {% endblock %}</title>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+
+<body>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  {% for category, message in messages %}
+  <script>
+    Swal.fire({
+      toast: true,
+      icon: '{{ category }}',
+      title: '{{ message }}',
+      timer: 4000,
+      position: 'top-right',
+      timerProgressBar: true,
+      showConfirmButton: false
+    })
+  </script>
+  {% endfor %}
+  {% endif %}
+  {% endwith %}
+  <div class="">
+    <div class="d-flex" style="height: 100vh;">
+      <!-- Sidebar -->
+      <nav class="d-flex flex-column flex-shrink-0 p-2 text-white bg-dark" data-bs-theme="dark" style="width: 16.66%;">
+        <a href="/" class="d-flex align-items-center bg-dark text-light rounded mx-auto text-decoration-none">
+          <h1 class="fw-bold my-3">Edu<span class="text-primary">Pay</span>
+          </h1>
+        </a>
+        <ul class="nav nav-pills flex-column mb-auto ">
+          <li>
+            <a href="/admin/dashboard" class="nav-link text-secondary fw-bold">
+              <i class="bi bi-house-fill"></i> &nbsp;
+              Dashboard
+            </a>
+          </li>
+          <div class="my-2">
+            <li>
+              <h6 class="nav-link text-white fw-bold mb-0">MASTER DATA</h6>
+            </li>
+            <li>
+              <a href="/admin/siswa" class="nav-link text-secondary fw-bold">
+                <i class="bi bi-person-lines-fill"></i> &nbsp;
+                Siswa
+              </a>
+            </li>
+            <li>
+              <a href="/admin/user" class="nav-link text-secondary fw-bold">
+                <i class="bi bi-stack"></i> &nbsp;
+                User
+              </a>
+            </li>
+            <li>
+              <a href="/admin/petugas" class="nav-link text-secondary fw-bold">
+                <i class="bi bi-stack"></i> &nbsp;
+                Petugas
+              </a>
+            </li>
+          </div>
+          <div class="my-2">
+            <li>
+              <h6 class="nav-link text-white fw-bold mb-0">DATA SEKOLAH</h6>
+            </li>
+            <li>
+              <a href="/admin/jurusan" class="nav-link text-secondary fw-bold">
+                <i class="bi bi-stack"></i> &nbsp;
+                Jurusan
+              </a>
+            </li>
+            <li>
+              <a href="/admin/kelas" class="nav-link text-secondary fw-bold">
+                <i class="bi bi-stack"></i> &nbsp;
+                Kelas
+              </a>
+            </li>
+            <li>
+              <a href="/admin/tahunajaran" class="nav-link text-secondary fw-bold">
+                <i class="bi bi-stack"></i> &nbsp;
+                Tahun Ajaran
+              </a>
+            </li>
+          </div>
+        </ul>
+        <hr>
+        <div class="dropdown">
+          <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle"
+            id="dropdownUser1" data-bs-toggle="dropdown" aria-expanded="false">
+            <img src="https://i.pinimg.com/474x/07/c4/72/07c4720d19a9e9edad9d0e939eca304a.jpg" alt="" width="32"
+              height="32" class="rounded-circle me-2">
+            <strong>{{ session['user'] }}</strong>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-dark text-small shadow" aria-labelledby="dropdownUser1">
+            <li><a class="dropdown-item" href="/logout">Logout</a></li>
+          </ul>
+        </div>
+      </nav>
+
+      <!-- Content -->
+      <main class="flex-grow-1 d-flex flex-column" style="background-color: whitesmoke;">
+
+        <div class="d-flex justify-content-between p-3 bg-light shadow-sm">
+          <h5 class="fw-bold my-1">Admin Panel</h5>
+          <div class="d-flex">
+            <img width="30px" height="30px" class="rounded-5"
+              src="https://i.pinimg.com/474x/07/c4/72/07c4720d19a9e9edad9d0e939eca304a.jpg" alt="12">
+            <h5 class="mx-2 fw-bold">{{ session['user'] }}</h5>
+          </div>
+        </div>
+
+        <div class="flex-grow-1 overflow-auto">
+          {% block content %}
+
+          <div class="container my-2">
+
+            <div class="d-flex">
+              <div class="row my-4 mx-1">
+                <div class="d-flex col-12 p-4 pe-5 bg-light shadow-sm rounded">
+                  <div class="py-2 px-3 rounded bg-primary text-light fs-1">
+                    <i class="bi bi-people-fill"></i>
+                  </div>
+                  <div>
+                    <p class="text-center mx-4 fs-4 m-0 p-0">Siswa</p>
+                    <p class="fw-bold text-center fs-3 m-0 p-0">{{ siswa }}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row my-4 mx-1">
+                <div class="d-flex col-12 p-4 pe-5 bg-light shadow-sm rounded">
+                  <div class="py-2 px-3 rounded bg-danger text-light fs-1">
+                    <i class="bi bi-person-fill-gear"></i>
+                  </div>
+                  <div>
+                    <p class="text-center mx-4 fs-4 m-0 p-0">User</p>
+                    <p class="fw-bold text-center fs-3 m-0 p-0">{{ user }}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card my-2 border-0 shadow-sm">
+              <div class="d-flex justify-content-between border-bottom">
+                <p class="fw-bold mx-3 my-4"><i class="bi bi-table"></i> Data Siswa</p>
+              </div>
+
+
+              <div class="container my-4">
+                <table class="table table-hover table-striped">
+                  <tr>
+                    <th class="text-center fst-italic" scope="col">#</th>
+                    <th class="text-center" scope="col">Nama Lengkap</th>
+                    <th class="text-center" scope="col">Jurusan</th>
+                    <th class="text-center" class="col" scope="col">Kelas</th>
+                    <th class="text-center" scope="col">Tahun Ajaran</th>
+                  </tr>
+                  {% for i in data %}
+                  <tr>
+                    <td class="text-center">{{ loop.index }}</td>
+                    <td class="text-center">{{ i.nama_lengkap }}</td>
+                    <td class="text-center">{{ i.nama_jurusan }}</td>
+                    <td class="text-center">{{ i.nama_kelas }}</td>
+                    <td class="text-center">{{ i.tahun_ajaran }}</td>
+                  </tr>
+                  {% endfor %}
+                </table>
+                <div class="d-flex justify-content-end m-4">
+                  <a class="btn btn-primary" href="/admin/siswa">Selengkapnya</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+          {% endblock %}
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="https://code.jquery.com/jquery-3.5.1.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+    crossorigin="anonymous"></script>
+</body>
+
+</html>

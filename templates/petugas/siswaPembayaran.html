@@ -1,0 +1,98 @@
+{% extends 'petugas/dashboard.html'%}
+{% block title %} Pembayaran {% endblock %}
+
+{% block content %}
+
+<div class="container my-4">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+{% for category, message in messages %}
+<script>
+    Swal.fire({
+        toast: true,
+        icon: '{{ category }}',
+        title: '{{ message }}',
+        timer: 4000,
+        position: 'top-right',
+        timerProgressBar: true,
+        showConfirmButton: false
+    })
+</script>
+{% endfor %}
+{% endif %}
+{% endwith %}
+
+    <div class="row">
+        <div class="col-md-8">
+            <div style="min-height: 78vh;" class="card container py-5">
+                <h4 class="text-center my-2">Daftar Tagihan</h4>
+                <table class="table table-hover table-bordered my-5">
+                    <tr>
+                        <th class="text-center">No</th>
+                        <th class="text-center">Keterangan Tagihan</th>
+                        <th class="text-center">Jumlah</th>
+                        <th class="text-center">Tahun Ajaran</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-center">Bayar</th>
+                    </tr>
+                    {% for i in data%}
+                    <tr>
+                        <td class="text-center">{{ loop.index }}</td>
+                        <td class="mx-2">{{ i.nama_tagihan }}</td>
+                        <td class="text-center">Rp   {{ i.total }}</td>
+                        <td class="text-center">{{ i.tahun_ajaran }}</td>
+                        <td class="text-center">{{ i.status }}</td>
+                        <td class="text-center">
+                            <form action="/petugas/keranjang/tambah?id={{id_siswa}}" method="post">
+                                <input type="hidden" name="id_tagihan" value="{{ i.id_tagihan }}">
+                                <input class="btn btn-sm btn-primary" type="submit" value="Tambah ke Keranjang">
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6">
+                            <p class="text-secondary text-center my-2">Belum ada data</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div style="min-height: 78vh;" class="container card py-5">
+                <h5 class="text-center m-2">Total Tagihan anda adalah : <span class="text-danger fw-bold">Rp {{ total_tagihan }}</span>, Mau Konfirmasi Pembayaran?</h5>
+                <a class="btn btn-outline-success mx-5 my-3 fw-bold" href=""><i class="bi bi-whatsapp"></i> Konfirmasi Pembayaran</a>
+                
+                <h5 class="m-3 my-4"><i class="bi bi-ui-checks"></i> Keranjang</h5>
+                <table class="table">
+                    {% for i in keranjang %}
+                    <tr>
+                        <td class="text-center">{{ loop.index }}</td>
+                        <td>{{ i.nama_tagihan }}</td>
+                        <td class="text-center">Rp {{ i.totals }}</td>
+                        <td class="text-center">
+                            <form action="/petugas/keranjang/hapus?id={{id_siswa}}" method="post">
+                                <input type="hidden" name="id_keranjang" value="{{ i.id_keranjang }}">
+                                <input type="submit" value="Hapus" class="btn btn-sm btn-danger">
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </table>
+                <div class="d-flex justify-content-between container">
+                    <p>Total</p>
+                    <p>Rp {{ total_keranjang }}</p>
+                </div>
+                <div class="container d-flex justify-content-end">
+                    <form action="/petugas/invoice/tambah?id={{ id_siswa }}" method="post">
+                        <input class="btn btn-primary m-1" type="submit" value="Bayar">
+                    </form>
+                    <a class="btn btn-secondary m-1" href="/petugas/siswa">Kembali</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

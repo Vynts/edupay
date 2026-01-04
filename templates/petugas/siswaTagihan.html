@@ -1,0 +1,297 @@
+{% extends 'petugas/dashboard.html'%}
+{% block title %} Tagihan {% endblock %}
+
+{% block content %}
+
+<div class="container my-4">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <script>
+        Swal.fire({
+            toast: true,
+            icon: '{{ category }}',
+            title: '{{ message }}',
+            timer: 4000,
+            position: 'top-right',
+            timerProgressBar: true,
+            showConfirmButton: false
+        })
+    </script>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <div class="card shadow-sm border-0 my-4">
+        <div class="d-flex justify-content-between border-bottom">
+            <p class="fw-bold mx-3 my-4"><i class="bi bi-table"></i> Data Tagihan Siswa</p>
+        </div>
+
+        <div class="container d-flex justify-content-between my-4">
+            <button type="button" class="btn btn-success rounded-1" data-bs-toggle="modal"
+                data-bs-target="#tambahTagihan">
+                Tambah Tagihan
+            </button>
+
+
+            <!-- Modal -->
+            <div class="modal fade" id="tambahTagihan" tabindex="-1" aria-labelledby="tambahTagihanLabel"
+                aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h1 class="modal-title fs-5" id="tambahTagihanLabel">Tambah Tagihan</h1>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <form action="/petugas/tagihan/tambah?id={{ id_siswa }}" method="post">
+                            <div class="modal-body">
+
+                                <div class="row my-3">
+                                    <label class="col-4 py-2" for="">Nama Tagihan</label>
+                                    <div class="col-8">
+                                        <input class="form-control" type="text" name="nama_tagihan"
+                                            placeholder="Masukan nama tagihan" required>
+                                    </div>
+                                </div>
+
+                                <div class="row my-3">
+                                    <label class="col-4 py-2" for="">Jumlah</label>
+                                    <div class="col-8">
+                                        <input class="form-control" type="text" name="jumlah"
+                                            placeholder="Masukan jumlah" required>
+                                    </div>
+                                </div>
+
+                                <div class="row my-3">
+                                    <label class="col-4 py-2" for="">Tanggal</label>
+                                    <div class="col-8">
+                                        <input class="form-control" type="date" name="tanggal"
+                                            placeholder="Masukan tanggal" required>
+                                    </div>
+                                </div>
+
+                                <div class="row my-3">
+                                    <label class="col-4 py-2" for="">Tahun Ajaran</label>
+                                    <div class="col-8">
+                                        <input class="form-control" type="text" name="tahun_ajaran"
+                                            placeholder="Masukan tahun ajaran" required>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <input onclick="konfirmasiSubmit(event)" class="btn btn-success rounded-1" type="button" value="Simpan">
+                                <button type="button" class="btn btn-secondary rounded-1"
+                                    data-bs-dismiss="modal">Close</button>
+
+                            </div>
+
+                            <script>
+                                function konfirmasiSubmit(event) {
+                                    const form = event.currentTarget.closest('form');
+
+                                    if (!form) {
+                                        console.error("Formulir tidak ditemukan!");
+                                        return;
+                                    }
+
+                                    if (!form.checkValidity()) {
+                                        const tempSubmit = document.createElement('input');
+                                        tempSubmit.type = 'submit';
+                                        tempSubmit.hidden = true;
+                                        form.appendChild(tempSubmit);
+                                        tempSubmit.click();
+                                        form.removeChild(tempSubmit);
+
+                                        return;
+                                    }
+
+                                    Swal.fire({
+                                        title: 'Konfirmasi Penyimpanan',
+                                        text: "Apakah Anda yakin ingin menyimpan data ini?",
+                                        icon: 'question',
+                                        showCancelButton: true,
+                                        confirmButtonColor: '#007bff',
+                                        cancelButtonColor: '#6c757d',
+                                        confirmButtonText: 'Ya, Simpan!',
+                                        cancelButtonText: 'Batal'
+                                    }).then((result) => {
+                                        if (result.isConfirmed) {
+                                            form.submit();
+                                        }
+                                    });
+                                }
+                            </script>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <form class="d-flex col-3" method="get">
+                <input type="hidden" name="id" value="{{ id_siswa }}">
+                <input class="form-control mx-1 rounded-5" type="search" placeholder="Cari Data Tagihan..." name="search" id="">
+                <input type="submit" class="btn btn-success rounded-1 mx-1" value="Search">
+            </form>
+        </div>
+
+        <div class="container">
+            <div class="mx-1">Nama Siswa : <span class="fw-bold">{{ siswa.nama_lengkap }}</span></div>
+
+
+            <table class="table table-hover table-striped my-4">
+                <tr>
+                    <th class="text-center text-secondary fst-italic">#</th>
+                    <th class="text-center text-secondary py-3">
+                        Nama Tagihan
+                    </th>
+                    <th class="text-center text-secondary py-3">
+                        Jumlah
+                    </th>
+                    <th class="text-center text-secondary py-3">
+                        Tanggal
+                    </th>
+                    <th class="text-center text-secondary py-3">Status</th>
+                    <th class="text-center text-secondary py-3">
+                        Tahun Ajaran
+                    </th>
+                    <th class="text-center text-secondary py-3">Aksi</th>
+                </tr>
+                {% for i in data %}
+                <tr>
+                    <td class="text-center pt-3">{{ (( page - 1 ) * per_page ) + loop.index }}</td>
+                    <td class="text-center pt-3">{{ i.nama_tagihan }}</td>
+                    <td class="text-center {% if i.status == 'Lunas' %}text-success
+            {% elif i.status == 'Proses' %}text-primary
+            {% else %}text-danger
+            {% endif %} pt-3">Rp {{ i.jumlahs }}</td>
+                    <td class="text-center pt-3">{{ i.tanggal }}</td>
+                    <td class="text-center pt-3 
+            {% if i.status == 'Lunas' %}text-success
+            {% elif i.status == 'Proses' %}text-primary
+            {% else %}text-danger
+            {% endif %}">
+                        {{ i.status }}
+                    </td>
+                    <td class="text-center pt-3">{{ i.tahun_ajaran }}</td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-primary rounded-1" data-bs-toggle="modal"
+                            data-bs-target="#editTagihan{{i.id_tagihan}}">
+                            Edit
+                        </button>
+
+                        <!-- Modal -->
+                        <div class="modal fade" id="editTagihan{{i.id_tagihan}}" tabindex="-1"
+                            aria-labelledby="editTagihanLabel" {{i.id_tagihan}} aria-hidden="true">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h1 class="modal-title fs-5" id="editTagihanLabel{{i.id_tagihan}}">Edit
+                                            Tagihan
+                                        </h1>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                            aria-label="Close"></button>
+                                    </div>
+
+                                    <form action="/petugas/tagihan/edit?idt={{ i.id_tagihan }}&id={{ i.id_siswa }}"
+                                        method="post">
+                                        <div class="modal-body">
+
+                                            <div class="row my-3">
+                                                <label class="col-4 py-2 text-start" for="">Nama Tagihan</label>
+                                                <div class="col-8">
+                                                    <input class="form-control" type="text" name="nama_tagihan"
+                                                        placeholder="Masukan nama tagihan" value="{{ i.nama_tagihan }}">
+                                                </div>
+                                            </div>
+
+                                            <div class="row my-3">
+                                                <label class="col-4 py-2 text-start" for="">Jumlah</label>
+                                                <div class="col-8">
+                                                    <input class="form-control" type="text" name="jumlah"
+                                                        placeholder="Masukan jumlah" value="{{ i.jumlah }}">
+                                                </div>
+                                            </div>
+
+                                            <div class="row my-3">
+                                                <label class="col-4 py-2 text-start" for="">Tahun Ajaran</label>
+                                                <div class="col-8">
+                                                    <input class="form-control" type="text" name="tahun_ajaran"
+                                                        placeholder="Masukan tahun ajaran" value="{{ i.tahun_ajaran }}">
+                                                </div>
+                                            </div>
+
+                                            <div class="row my-3">
+                                                <label class="col-4 py-2 text-start" for="">Tanggal</label>
+                                                <div class="col-8">
+                                                    <input class="form-control" type="date" name="tanggal"
+                                                        value="{{ i.tanggal }}">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <input onclick="konfirmasiSubmit(event)" class="btn btn-success rounded-1" type="button" value="Simpan">
+                                            <button type="button" class="btn btn-secondary rounded-1"
+                                                data-bs-dismiss="modal">Close</button>
+
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <a class="btn btn-danger rounded-1"
+                            href="/petugas/tagihan/hapus?idt={{ i.id_tagihan }}&id={{ i.id_siswa }}"
+                            onclick="konfirmasiHapus(event)">
+                            Hapus
+                        </a>
+
+                        <script>
+                            function konfirmasiHapus(event) {
+                                event.preventDefault();
+
+                                const urlHapus = event.currentTarget.getAttribute('href');
+
+                                Swal.fire({
+                                    title: 'Apakah Anda Yakin?',
+                                    text: "Data tagihan ini akan dihapus permanen!",
+                                    icon: 'warning',
+                                    showCancelButton: true,
+                                    confirmButtonColor: '#d33',
+                                    cancelButtonColor: '#3085d6',
+                                    confirmButtonText: 'Ya, Hapus!',
+                                    cancelButtonText: 'Batal'
+                                }).then((result) => {
+                                    // 3. Jika pengguna mengklik tombol 'Ya, Hapus!'
+                                    if (result.isConfirmed) {
+                                        // Lanjutkan navigasi ke URL hapus yang asli
+                                        window.location.href = urlHapus;
+                                    }
+                                });
+                            }
+                        </script>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+            <nav class="d-flex justify-content-between mx-3">
+                <p class="my-1">Page {{ page }} of {{ total_page }}</p>
+                <ul class="pagination">
+                    {% if page > 1 %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page - 1 }}">Prev</a>
+                    </li>
+                    {% endif %}
+
+                    <li class="page-item active">
+                        <a class="page-link" href="?page={{ page }}">{{ page}}</a>
+                    </li>
+
+                    {% if page < total_page %} <li class="page-item">
+                        <a class="page-link" href="?page={{ page + 1 }}">Next</a>
+                        </li>
+                        {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

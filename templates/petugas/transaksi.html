@@ -1,0 +1,87 @@
+{% extends 'petugas/dashboard.html' %}
+{% block title %} Transaksi Siswa {% endblock %}
+{% block content %}
+
+<div class="container my-4">
+
+    <div class="card my-4 shadow-sm border-0">
+        <div class="border-bottom">
+            <p class="fw-bold mx-3 my-4"><i class="bi bi-table"></i> Data Transaksi/Invoice</p>
+        </div>
+        <div class="d-flex justify-content-between my-4">
+
+            <div class="container d-flex">
+                <div class="container d-flex">
+                    <p class="col-1 my-2">Filter</p>
+                    <p class="col-1 text-center my-2">:</p>
+                    <form action="/petugas/transaksi" method="get">
+                        <select class="form-select" name="status" id="" onchange="this.form.submit()">
+                            {% for option in transaksi_option %}
+                            <option {% if option==status %}selected{% endif %} value="{{option}}">{{option}}</option>
+                            {% endfor %}
+                        </select>
+                    </form>
+                </div>
+
+                <form class="container d-flex col-4">
+                    <input type="hidden" name="status" value="{{ status }}">
+                    <input class="form-control mx-1 rounded-5" type="search" placeholder="Cari data invoice dengan nama siswa..."
+                        name="search">
+                    <input type="submit" class="btn btn-success rounded-1 mx-1" value="Search">
+                </form>
+            </div>
+        </div>
+
+        <div class="container">
+            <table class="table table-hover table-striped">
+                <tr>
+                    <th class="text-center text-secondary fst-italic py-3">#</th>
+                    <th class="text-center text-secondary py-3">Nama Siswa</th>
+                    <th class="text-center text-secondary py-3">No Invoice</th>
+                    <th class="text-center text-secondary py-3">Nama Tagihan</th>
+                    <th class="text-center text-secondary py-3">Status</th>
+                    <th class="text-center text-secondary py-3">Tanggal</th>
+                    <th class="text-center text-secondary py-3">Invoice</th>
+                </tr>
+                {% for i in data %}
+                <tr>
+                    <td class="text-center pt-3">{{ loop.index }}</td>
+                    <td class="text-center pt-3">{{ i.nama_lengkap }}</td>
+                    <td class="text-center pt-3">{{ i.no_invoice }}</td>
+                    <td class="text-center pt-3">{{ i.nama_tagihan }}</td>
+                    <td class="text-center text-primary pt-3 {% if i.status == 'Lunas' %}text-success
+            {% elif i.status == 'Proses' %}text-primary
+            {% else %}text-danger
+            {% endif %}">{{ i.status }}</td>
+                    <td class="text-center pt-3">{{ i.tgl }}</td>
+                    <td class="text-center">
+                        <a class="btn btn-primary rounded-1"
+                            href="/petugas/invoice/detail?inv={{ i.no_invoice }}&id={{ i.id_siswa }}">Lihat</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+        <nav class="d-flex justify-content-between mx-3 my-2">
+            <p>Page {{ page }} of {{ total_page }}</p>
+            <ul class="pagination">
+                {% if page > 1 %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page - 1 }}">Prev</a>
+                </li>
+                {% endif %}
+
+                <li class="page-item active">
+                    <a class="page-link" href="?page={{ page }}">{{ page}}</a>
+                </li>
+
+                {% if page < total_page %} <li class="page-item">
+                    <a class="page-link" href="?page={{ page + 1 }}">Next</a>
+                    </li>
+                    {% endif %}
+            </ul>
+        </nav>
+    </div>
+</div>
+
+{% endblock %}
